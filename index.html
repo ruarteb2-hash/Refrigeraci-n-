@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor W &lt;&gt; Frigorías y Calculadora</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados */
+        :root {
+            --color-primary: #10B981; /* Esmeralda */
+            --color-secondary: #3B82F6; /* Azul brillante */
+            --color-bg: #F0FDF4; /* Fondo muy claro */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0284C7 0%, #10B981 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card-container {
+            background-color: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid #E5E7EB;
+            /* Centrado adicional para asegurar la estética */
+            margin: auto; 
+        }
+
+        .section-title {
+            color: var(--color-secondary);
+            border-bottom: 2px solid #E5E7EB;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            color: #4B5563;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .converter-input, .calculator-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #D1D5DB;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1F2937;
+            transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) inset;
+        }
+
+        .converter-input:focus, .calculator-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-box {
+            background-color: #ECFDF5; /* Verde muy claro */
+            color: #047857; /* Verde oscuro */
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .calculate-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background-color: var(--color-secondary);
+            color: white;
+            font-weight: 700;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        
+        .calculate-button:hover {
+            background-color: #2563EB;
+            transform: translateY(-1px);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="card-container" role="main">
+        <h1 class="text-3xl font-extrabold text-center mb-8" style="color: var(--color-primary);">
+            Climatización Eficiente 🌬️
+        </h1>
+
+        <!-- SECCIÓN 1: CALCULADORA DE POTENCIA REQUERIDA (fg/h y W) -->
+        <h2 class="text-xl font-bold section-title">1. Calculadora por Volumen</h2>
+        
+        <div class="grid grid-cols-3 gap-3">
+            <div class="input-group">
+                <label for="largoInput" class="input-label">Largo (m)</label>
+                <input type="number" id="largoInput" placeholder="0" class="calculator-input" min="0" step="any" oninput="calculateRequiredPower()">
+            </div>
+            <div class="input-group">
+                <label for="anchoInput" class="input-label">Ancho (m)</label>
+                <input type="number" id="anchoInput" placeholder="0" class="calculator-input" min="0" step="any" oninput="calculateRequiredPower()">
+            </div>
+            <div class="input-group">
+                <label for="altoInput" class="input-label">Alto (m)</label>
+                <input type="number" id="altoInput" placeholder="2.5" class="calculator-input" min="0" step="any" oninput="calculateRequiredPower()">
+            </div>
+        </div>
+
+        <button class="calculate-button" onclick="calculateRequiredPower()">
+            Calcular Potencia Requerida
+        </button>
+        
+        <div id="resultBox" class="result-box hidden">
+            <p>Volumen: <span id="volumeResult">0</span> m³</p>
+            <p class="mt-2">Potencia Necesaria:</p>
+            <p class="text-2xl mt-1">
+                <span id="fgResult">0</span> fg/h <span class="text-base font-normal"> / </span> 
+                <span id="wResult">0</span> W
+            </p>
+        </div>
+
+        <p class="text-xs text-gray-500 text-center mt-3 mb-8">
+            *Usando un factor de 45 fg/h por m³. Ajusta según exposición solar y aislamiento.
+        </p>
+
+
+        <!-- SECCIÓN 2: CONVERSOR DIRECTO (fg/h ↔ W) -->
+        <h2 class="text-xl font-bold section-title mt-8">2. Conversión Directa (0.86)</h2>
+
+        <!-- Campo de Watts -->
+        <div class="input-group">
+            <label for="wattsInput" class="input-label">Watts (W) 💡</label>
+            <input 
+                type="number" 
+                id="wattsInput" 
+                placeholder="0" 
+                class="converter-input" 
+                oninput="convertToFrigories(this.value)" 
+                inputmode="decimal"
+                min="0"
+                step="any"
+            >
+        </div>
+
+        <!-- Campo de Frigorías -->
+        <div class="input-group">
+            <label for="frigoriesInput" class="input-label">Frigorías por Hora (fg/h) ❄️</label>
+            <input 
+                type="number" 
+                id="frigoriesInput" 
+                placeholder="0" 
+                class="converter-input" 
+                oninput="convertToWatts(this.value)"
+                inputmode="decimal"
+                min="0"
+                step="any"
+            >
+        </div>
+        
+    </div>
+
+    <script>
+        // --- CONSTANTES DE CONVERSIÓN ---
+        // Factor para W <-> fg/h (1 fg/h ≈ 1.163 W)
+        const W_TO_FG_FACTOR = 0.86; 
+        
+        // Factor de frigorías necesarias por metro cúbico (m³) para una estimación estándar
+        const FG_PER_CUBIC_METER = 45; 
+
+        // --- REFERENCIAS DEL DOM ---
+        // Conversor Directo
+        const wattsInput = document.getElementById('wattsInput');
+        const frigoriesInput = document.getElementById('frigoriesInput');
+
+        // Calculadora
+        const largoInput = document.getElementById('largoInput');
+        const anchoInput = document.getElementById('anchoInput');
+        const altoInput = document.getElementById('altoInput');
+        const resultBox = document.getElementById('resultBox');
+        const volumeResult = document.getElementById('volumeResult');
+        const fgResult = document.getElementById('fgResult');
+        const wResult = document.getElementById('wResult');
+
+        // --- LÓGICA DE CONVERSIÓN DIRECTA (Sección 2) ---
+
+        /**
+         * Convierte Watts a Frigorías (fg/h).
+         * @param {string} value - El valor ingresado en Watts.
+         */
+        function convertToFrigories(value) {
+            // Asegura que la entrada de Frigorías no active la conversión inversa
+            frigoriesInput.value = '';
+            
+            const watts = parseFloat(value);
+            if (isNaN(watts) || watts <= 0) return;
+
+            // Fórmula: Frigorías = Watts * 0.86
+            const result = watts * W_TO_FG_FACTOR;
+            frigoriesInput.value = result.toFixed(2);
+        }
+
+        /**
+         * Convierte Frigorías (fg/h) a Watts.
+         * @param {string} value - El valor ingresado en Frigorías.
+         */
+        function convertToWatts(value) {
+            // Asegura que la entrada de Watts no active la conversión
+            wattsInput.value = '';
+
+            const frigories = parseFloat(value);
+            if (isNaN(frigories) || frigories <= 0) return;
+
+            // Fórmula: Watts = Frigorías / 0.86
+            const result = frigories / W_TO_FG_FACTOR;
+            wattsInput.value = result.toFixed(2);
+        }
+        
+        // --- LÓGICA DE CÁLCULO POR VOLUMEN (Sección 1) ---
+
+        /**
+         * Calcula la potencia de aire acondicionado necesaria (fg/h y W) basada en las dimensiones de la habitación.
+         */
+        function calculateRequiredPower() {
+            // 1. Obtener valores y usar 2.5m como alto por defecto si no se ingresa nada
+            const largo = parseFloat(largoInput.value) || 0;
+            const ancho = parseFloat(anchoInput.value) || 0;
+            const alto = parseFloat(altoInput.value) || 2.5;
+
+            // Ocultar caja de resultados si faltan datos esenciales o son negativos
+            if (largo <= 0 || ancho <= 0 || alto <= 0) {
+                resultBox.classList.add('hidden');
+                return;
+            }
+
+            // 2. Calcular Volumen: V = L * A * H
+            const volume = largo * ancho * alto;
+            
+            // 3. Calcular Frigorías Requeridas: fg/h = Volumen * Factor
+            const requiredFrigories = volume * FG_PER_CUBIC_METER;
+
+            // 4. Calcular Watts Requeridos: W = fg/h / 0.86
+            const requiredWatts = requiredFrigories / W_TO_FG_FACTOR;
+
+            // 5. Actualizar la caja de resultados
+            volumeResult.textContent = volume.toFixed(2);
+            fgResult.textContent = Math.round(requiredFrigories); // Redondeo sin decimales para la compra del equipo
+            wResult.textContent = Math.round(requiredWatts);
+            
+            resultBox.classList.remove('hidden');
+        }
+
+        // Inicializar el input de Alto con el valor por defecto de 2.5 metros
+        window.onload = () => {
+             if (altoInput.value === '') {
+                 altoInput.value = 2.5;
+             }
+        };
+
+    </script>
+</body>
+</html>
+
